@@ -27,5 +27,28 @@ jobs:
         run: npm run validate
       - name: Install browser
         run: npx playwright install --with-deps chromium
-      - name: Desktop and mobile journeys
-        run: npx playwright test
+      - name: Desktop and mobile journeys (isolated offer snapshots)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp lib/commerce.ts "$RUNNER_TEMP/commerce-original.ts"
+          trap 'cp "$RUNNER_TEMP/commerce-original.ts" lib/commerce.ts' EXIT
+          for state in active expired; do
+            if [ "$state" = active ]; then
+              instant=2026-11-01T12:00:00Z
+            else
+              instant=2026-11-24T12:00:00Z
+            fi
+            python3 - "$instant" <<'PY'
+          import os, sys
+          from pathlib import Path
+          original = Path(os.environ['RUNNER_TEMP'], 'commerce-original.ts').read_text()
+          assert original.count('now=new Date()') == 1
+          Path('lib/commerce.ts').write_text(original.replace('now=new Date()', "now=new Date('" + sys.argv[1] + "')"))
+          PY
+            npm run build
+            OFFER_TEST_STATE="$state" npx playwright test --project=desktop --project=mobile
+          done
+          cp "$RUNNER_TEMP/commerce-original.ts" lib/commerce.ts
+          npm run build
+          npm run validate

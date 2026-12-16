@@ -1,4 +1,7 @@
 import {test,expect} from '@playwright/test';
+const offerState=process.env.OFFER_TEST_STATE;
+const fixedTime=offerState==='active'?'2026-11-01T12:00:00Z':'2026-11-24T12:00:00Z';
+test.beforeEach(async({page})=>{if(offerState)await page.clock.setFixedTime(new Date(fixedTime));});
 test('browse, filter, compare and clear',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/headphones/');await expect(page.locator('.product-card')).toHaveCount(54);
@@ -27,6 +30,7 @@ test('history filters, evidence pages and technology discovery',async({page})=>{
 });
 
 test('Amazon links disclose commissions and preserve tracking and variants',async({page})=>{
+ test.skip(offerState!=='active','Requires the isolated active-offer export');
  const offers=[['audio-technica-ath-m50x','B00HVLUR86','Black'],['sony-wh-1000xm5','B0BXYCS74H','Midnight Blue'],['sony-wh-1000xm6','B0F3PQHWTZ','Black'],['bose-quietcomfort-ultra-headphones-2nd-gen','B0FDKQ2FG6','Driftwood Sand']];
  for(const [slug,asin,variant] of offers){
   await page.goto('/headphones/'+slug+'/');
@@ -42,6 +46,7 @@ test('Amazon links disclose commissions and preserve tracking and variants',asyn
 });
 
 test('retailer links appear in catalogue, profile hero and comparison',async({page})=>{
+ test.skip(offerState!=='active','Requires the isolated active-offer export');
  await page.goto('/headphones/');
  await page.getByLabel('Find a model').fill('DT 770 PRO');
  const card=page.locator('.product-card').filter({has:page.getByRole('heading',{name:'DT 770 PRO',exact:true})});
@@ -54,4 +59,21 @@ test('retailer links appear in catalogue, profile hero and comparison',async({pa
  await expect(row.getByRole('link',{name:/View at Amazon.com/})).toHaveCount(2);
  await expect(row).toContainText('As an Amazon Associate');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
+});
+
+test('expired offers are absent from profile, catalogue and comparison',async({page})=>{
+ test.skip(offerState!=='expired','Requires the isolated expired-offer export');
+ for(const slug of ['audio-technica-ath-m50x','sony-wh-1000xm5','sony-wh-1000xm6','bose-quietcomfort-ultra-headphones-2nd-gen','sennheiser-hd-600','sennheiser-hd-650','audio-technica-ath-m40x','sony-wh-1000xm4','beyerdynamic-dt-770-pro']){
+  await page.goto('/headphones/'+slug+'/');
+  const section=page.locator('section').filter({has:page.getByRole('heading',{name:'Where to buy',exact:true})});
+  await expect(section).toContainText('No verified retailer offers');
+  await expect(section.getByRole('link',{name:/View at Amazon.com/})).toHaveCount(0);
+  await expect(page.locator('.profile-hero').getByRole('link',{name:/View at Amazon.com/})).toHaveCount(0);
+ }
+ await page.goto('/headphones/');
+ await expect(page.locator('.product-card')).toHaveCount(54);
+ await expect(page.locator('.product-card').getByRole('link',{name:/View at Amazon.com/})).toHaveCount(0);
+ await page.goto('/compare/?models=sennheiser-hd-600,sennheiser-hd-650');
+ await expect(page.locator('thead th')).toHaveCount(3);
+ await expect(page.getByRole('link',{name:/View at Amazon.com/})).toHaveCount(0);
 });
