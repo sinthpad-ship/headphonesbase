@@ -308,10 +308,13 @@
     "checkedAt": "2026-09-16",
     "verification": "manufacturer-page",
     "image": {
-      "url": "https://www.audio-technica.com/media/converted/resized/4a104040dab1c09fa2c49205f5dd5429/1000x1000/catalog/product/a/t/ath-m20xbt_011x.webp",
-      "sourceUrl": "https://www.audio-technica.com/en/ath-m20xbt",
-      "checkedAt": "2026-09-17",
-      "rightsStatus": "unverified"
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Audio-technica_ATH-M20xBT.jpg/960px-Audio-technica_ATH-M20xBT.jpg",
+      "sourceUrl": "https://www.flickr.com/photos/mujitra/53731770329",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "attribution": "Photo: MIKI Yoshihito / Flickr, via Wikimedia Commons. Resized photograph. The original photographer identifies the wireless ATH-M20xBT.",
+      "rightsStatus": "cleared",
+      "checkedAt": "2026-12-15"
     }
   },
   {
