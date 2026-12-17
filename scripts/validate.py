@@ -33,6 +33,9 @@ for f in root.rglob('index.html'):
 import xml.etree.ElementTree as ET
 urls=[n.text for n in ET.parse(root/'sitemap.xml').getroot().iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
 assert len(urls)==len(set(urls))==count,(len(urls),count)
+# Require exact route coverage, not just matching counts (aliases can hide omissions).
+expected_urls={'https://headphonesbase.com/'+('' if f.parent==root else f.parent.relative_to(root).as_posix()+'/') for f in root.rglob('index.html') if '_not-found' not in str(f) and '/404/' not in str(f)}
+assert set(urls)==expected_urls,('sitemap route mismatch',sorted(expected_urls-set(urls)),sorted(set(urls)-expected_urls))
 for url in urls:
  u=urlsplit(url)
  assert u.scheme=='https' and u.netloc=='headphonesbase.com' and not u.query and not u.fragment,(url,'invalid production sitemap URL')
