@@ -20,7 +20,7 @@ class Page(HTMLParser):
 count=0
 for f in root.rglob('index.html'):
  if '_not-found' in str(f) or '/404/' in str(f):continue
- s=f.read_text();p=Page();p.feed(s);assert p.h1==1,(f,'h1',p.h1);assert len(p.canonical)==1,(f,'canonical');assert len(p.description)==1,(f,'description');assert 'main' in p.ids,(f,'skip target')
+ s=f.read_text();p=Page();p.feed(s);assert p.h1==1,(f,'h1',p.h1);assert p.canonical==['https://headphonesbase.com/'+('' if f.parent==root else f.parent.relative_to(root).as_posix()+'/')],(f,'canonical',p.canonical);assert len(p.description)==1,(f,'description');assert 'main' in p.ids,(f,'skip target')
  for link in p.links:
   u=urlsplit(link)
   if u.scheme or u.netloc:continue
