@@ -33,7 +33,10 @@ for f in root.rglob('index.html'):
 import xml.etree.ElementTree as ET
 urls=[n.text for n in ET.parse(root/'sitemap.xml').getroot().iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
 assert len(urls)==len(set(urls))==count,(len(urls),count)
-for url in urls:assert (root/urlsplit(url).path.lstrip('/')/'index.html').is_file(),url
+for url in urls:
+ u=urlsplit(url)
+ assert u.scheme=='https' and u.netloc=='headphonesbase.com' and not u.query and not u.fragment,(url,'invalid production sitemap URL')
+ assert (root/u.path.lstrip('/')/'index.html').is_file(),url
 manifest=json.load(open(root/'data/v1/manifest.json'))
 assert manifest['counts']['models']==len(data)
 graph=json.load(open(root/'data/v1/graph.json'));ids={x['id'] for x in graph['entities']}
