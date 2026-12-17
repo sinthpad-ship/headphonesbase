@@ -86,6 +86,9 @@ for o in offers:
   assert o['url'] in html
   if o['merchant']=='Amazon.com':assert 'As an Amazon Associate I earn from qualifying purchases.' in html
   if o['affiliate']:assert 'sponsored nofollow noopener noreferrer' in html and '(paid link)' in html
+ else:
+  html=unescape((root/'headphones'/o['productSlug']/'index.html').read_text())
+  assert o['url'] not in html,(o['id'],'inactive offer leaked into HTML')
 print(f'Validated {len(offers)} commercial records and affiliate disclosures.')
 
 # Partner research is not merchant approval; every model must have a researched route.
