@@ -46,7 +46,10 @@ graph=json.load(open(root/'data/v1/graph.json'));ids={x['id'] for x in graph['en
 assert len(ids)==len(graph['entities'])
 for edge in graph['relationships']:
  assert edge['subject'] in ids and edge['object'] in ids and edge['sources'],edge
-for record in json.load(open(root/'data/v1/headphones.json'))['records']:
+snapshot_records=json.load(open(root/'data/v1/headphones.json'))['records']
+# A matching manifest count alone cannot detect missing or duplicated snapshot records.
+assert sorted(record['slug'] for record in snapshot_records)==sorted(h['slug'] for h in data),'snapshot catalogue coverage mismatch'
+for record in snapshot_records:
  assert json.load(open(root/'data/v1/models'/f"{record['slug']}.json"))==record
  for field in record['fields'].values():
   assert field['status'] in ['documented','unknown','not-published','not-applicable','conflicting']
