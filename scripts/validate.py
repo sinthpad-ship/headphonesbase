@@ -69,6 +69,8 @@ for h in data:
  if image.get('rightsStatus')=='cleared':
   assert all(image.get(k) for k in ('url','sourceUrl','license','licenseUrl','attribution','checkedAt')),h['slug']
   assert image['url'] in html and image['licenseUrl'] in html,h['slug']
+  assert image['sourceUrl'].startswith('https://') and image['licenseUrl'].startswith('https://'),(h['slug'],'insecure image evidence')
+  assert image['url'].startswith('https://') or (image['url'].startswith('/') and not image['url'].startswith('//')),(h['slug'],'insecure image URL')
   if image['url'].startswith('/'):
    assert (root/image['url'].lstrip('/')).is_file(),(h['slug'],'missing local image')
  else:
