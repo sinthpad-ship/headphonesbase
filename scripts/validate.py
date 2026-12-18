@@ -4,6 +4,8 @@ from urllib.parse import urlsplit,unquote
 from html.parser import HTMLParser
 root=Path('out');data=json.load(open('data/headphones.json'))
 assert len(data)>=50 and len({h['slug'] for h in data})==len(data)
+# Slugs are used as filesystem paths and public route segments.
+assert all(re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', h['slug']) for h in data), 'invalid catalogue route slug'
 for h in data:
  for field in ['brand','model','design','form','connection','anc','uses','specs','sourceUrl','checkedAt']:assert h.get(field),(h['slug'],field)
  assert h['sourceUrl'].startswith('https://')
