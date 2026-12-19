@@ -783,10 +783,16 @@
     ],
     "specs": {
       "battery": "Up to 30 h ANC on / 40 h ANC off; manufacturer claim",
-      "codecs": "SBC, AAC, LDAC, LC3"
+      "codecs": "SBC, AAC, LDAC, LC3",
+      "weight": "Approx. 254 g",
+      "driver": "30 mm",
+      "impedance": "48 Ω powered on / 16 Ω powered off (wired, 1 kHz)",
+      "sensitivity": "103 dB/mW powered on / 102 dB/mW powered off (wired)",
+      "cable": "Approx. 1.2 m, detachable, single-sided",
+      "microphone": "Omnidirectional MEMS"
     },
-    "sourceUrl": "https://www.sony.com/electronics/support/wireless-headphones-bluetooth-headphones/wh-1000xm6/specifications",
-    "checkedAt": "2026-09-16",
+    "sourceUrl": "https://www.sony.co.uk/electronics/support/headband-headphones-wh-1000-series/wh-1000xm6/specifications",
+    "checkedAt": "2026-12-19",
     "verification": "manufacturer-page",
     "image": {
       "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/GGB-8071_Olive_Gray_Gallery-1?%24originalDimensions%24=",
