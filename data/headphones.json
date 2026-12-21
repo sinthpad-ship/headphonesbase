@@ -795,10 +795,13 @@
     "checkedAt": "2026-12-19",
     "verification": "manufacturer-page",
     "image": {
-      "url": "https://sony.scene7.com/is/image/sonyglobalsolutions/GGB-8071_Olive_Gray_Gallery-1?%24originalDimensions%24=",
-      "sourceUrl": "https://www.sony.co.uk/headphones/products/wh-1000xm6",
-      "checkedAt": "2026-09-17",
-      "rightsStatus": "unverified"
+      "url": "https://images.unsplash.com/photo-1748189517364-cda16989c1c6?auto=format&w=1200&q=85",
+      "sourceUrl": "https://unsplash.com/photos/headphones-and-their-case-are-displayed-on-a-table-_R-xCarttug",
+      "checkedAt": "2026-12-22",
+      "rightsStatus": "cleared",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "attribution": "Photo: Jaimy de Hon / Unsplash. Resized to 1200 px width; no endorsement implied."
     }
   },
   {
