@@ -27,7 +27,9 @@ for f in root.rglob('index.html'):
   u=urlsplit(link)
   if u.scheme or u.netloc:continue
   path=unquote(u.path)
-  if not path:continue
+  if not path:
+   if u.fragment:assert unquote(u.fragment) in p.ids,(f,link,'missing same-page anchor')
+   continue
   dest=root/path.lstrip('/')
   assert dest.is_file() or (dest/'index.html').is_file(),(f,link)
  for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>',s):json.loads(block)
