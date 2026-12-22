@@ -71,6 +71,11 @@ for h in data:
  if image.get('rightsStatus')=='cleared':
   assert all(image.get(k) for k in ('url','sourceUrl','license','licenseUrl','attribution','checkedAt')),h['slug']
   assert image['url'] in html and image['licenseUrl'] in html,h['slug']
+  # The catalogue must display the same cleared image and license as the profile.
+  catalogue_html=(root/'index.html').read_text()
+  from html import unescape
+  assert unescape(image['url']) in unescape(catalogue_html),(h['slug'],'cleared image missing from catalogue')
+  assert image['licenseUrl'] in catalogue_html,(h['slug'],'image license missing from catalogue')
   assert image['sourceUrl'].startswith('https://') and image['licenseUrl'].startswith('https://'),(h['slug'],'insecure image evidence')
   assert image['url'].startswith('https://') or (image['url'].startswith('/') and not image['url'].startswith('//')),(h['slug'],'insecure image URL')
   if image['url'].startswith('/'):
