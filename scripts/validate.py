@@ -25,7 +25,9 @@ for f in root.rglob('index.html'):
  s=f.read_text();p=Page();p.feed(s);assert p.h1==1,(f,'h1',p.h1);assert p.canonical==['https://headphonesbase.com/'+('' if f.parent==root else f.parent.relative_to(root).as_posix()+'/')],(f,'canonical',p.canonical);assert len(p.description)==1 and (p.description[0] or '').strip(),(f,'description');assert 'main' in p.ids,(f,'skip target')
  for link in p.links:
   u=urlsplit(link)
-  if u.scheme or u.netloc:continue
+  if u.scheme or u.netloc:
+   assert u.scheme not in ('javascript','vbscript'),(f,link,'unsafe link scheme')
+   continue
   path=unquote(u.path)
   if not path:continue
   dest=root/path.lstrip('/')
