@@ -74,7 +74,9 @@ for h in data:
   assert image['sourceUrl'].startswith('https://') and image['licenseUrl'].startswith('https://'),(h['slug'],'insecure image evidence')
   assert image['url'].startswith('https://') or (image['url'].startswith('/') and not image['url'].startswith('//')),(h['slug'],'insecure image URL')
   if image['url'].startswith('/'):
-   assert (root/image['url'].lstrip('/')).is_file(),(h['slug'],'missing local image')
+   asset=root/image['url'].lstrip('/')
+   assert asset.resolve().is_relative_to(root.resolve()),(h['slug'],'image outside export')
+   assert asset.is_file() and asset.stat().st_size>0,(h['slug'],'missing or empty local image')
  else:
   assert not re.search(r'<img[^>]+alt="'+re.escape(h['brand']+' '+h['model']),html)
 print(f'Validated {len(urls)} sitemap URLs, graph integrity and JSON snapshot contracts.')
