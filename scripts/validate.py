@@ -28,7 +28,8 @@ for f in root.rglob('index.html'):
   if u.scheme or u.netloc:continue
   path=unquote(u.path)
   if not path:continue
-  dest=root/path.lstrip('/')
+  dest=(root/path.lstrip('/')).resolve()
+  assert dest.is_relative_to(root.resolve()),(f,link,'internal link escapes export')
   assert dest.is_file() or (dest/'index.html').is_file(),(f,link)
  for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>',s):json.loads(block)
  count+=1
