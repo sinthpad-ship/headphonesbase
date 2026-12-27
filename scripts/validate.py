@@ -79,6 +79,13 @@ for h in data:
    local_image=(root/unquote(local_url.path).lstrip('/')).resolve()
    assert local_image.is_relative_to(root.resolve()),(h['slug'],'image path escapes export')
    assert local_image.is_file() and local_image.stat().st_size>0,(h['slug'],'missing or empty local image')
+   # A nonempty file can still be an HTML error page saved as a photograph.
+   with local_image.open('rb') as asset:
+    header=asset.read(16)
+   suffix=local_image.suffix.lower()
+   signatures={'.jpg':header.startswith(b'\xff\xd8\xff'),'.jpeg':header.startswith(b'\xff\xd8\xff'),'.png':header.startswith(b'\x89PNG\r\n\x1a\n'),'.webp':header.startswith(b'RIFF') and header[8:12]==b'WEBP'}
+   if suffix in signatures:
+    assert signatures[suffix],(h['slug'],'image signature does not match extension')
  else:
   assert not re.search(r'<img[^>]+alt="'+re.escape(h['brand']+' '+h['model']),html)
 print(f'Validated {len(urls)} sitemap URLs, graph integrity and JSON snapshot contracts.')
