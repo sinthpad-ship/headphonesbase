@@ -70,6 +70,7 @@ for collection in ['history','technology']:
 # No uncleared source photographs may leak into HTML or Product markup.
 for h in data:
  image=h.get('image',{})
+ assert image.get('rightsStatus') in ('cleared','unverified') or not image,(h['slug'],'unknown image rights status')
  html=(root/'headphones'/h['slug']/'index.html').read_text()
  if image.get('rightsStatus')=='cleared':
   assert all(image.get(k) for k in ('url','sourceUrl','license','licenseUrl','attribution','checkedAt')),h['slug']
