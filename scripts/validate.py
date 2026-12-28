@@ -76,6 +76,9 @@ for h in data:
   page=Page();page.feed(html)
   assert any(img.get('src')==image['url'] and img.get('alt','').strip() for img in page.images),(h['slug'],'cleared image missing from rendered img src')
   assert image['licenseUrl'] in html,h['slug']
+  # The source credit must be visible as text, not only in serialized data.
+  visible=Page();visible.feed(html)
+  assert image['sourceUrl'] in visible.links,(h['slug'],'missing clickable image provenance')
   assert image['sourceUrl'].startswith('https://') and image['licenseUrl'].startswith('https://'),(h['slug'],'insecure image evidence')
   assert image['url'].startswith('https://') or (image['url'].startswith('/') and not image['url'].startswith('//')),(h['slug'],'insecure image URL')
   if image['url'].startswith('/'):
