@@ -2,6 +2,7 @@ import json,re
 from pathlib import Path
 from urllib.parse import urlsplit,unquote
 from html.parser import HTMLParser
+from html import unescape
 root=Path('out');data=json.load(open('data/headphones.json'))
 assert len(data)>=50 and len({h['slug'] for h in data})==len(data)
 # Slugs are used as filesystem paths and public route segments.
@@ -71,7 +72,7 @@ for h in data:
  html=(root/'headphones'/h['slug']/'index.html').read_text()
  if image.get('rightsStatus')=='cleared':
   assert all(image.get(k) for k in ('url','sourceUrl','license','licenseUrl','attribution','checkedAt')),h['slug']
-  assert image['url'] in html and image['licenseUrl'] in html,h['slug']
+  assert image['url'] in unescape(html) and image['licenseUrl'] in unescape(html),h['slug']
   assert image['sourceUrl'].startswith('https://') and image['licenseUrl'].startswith('https://'),(h['slug'],'insecure image evidence')
   assert image['url'].startswith('https://') or (image['url'].startswith('/') and not image['url'].startswith('//')),(h['slug'],'insecure image URL')
   if image['url'].startswith('/'):
@@ -87,7 +88,6 @@ print(f'Validated {len(data)} models, {count} HTML routes, internal links, metad
 # Commercial records must identify a real catalogue model and a tagged destination.
 from urllib.parse import parse_qs
 from datetime import date
-from html import unescape
 offers=json.load(open('data/offers.json'))
 assert len({o['id'] for o in offers})==len(offers)
 for o in offers:
