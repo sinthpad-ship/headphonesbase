@@ -2,6 +2,7 @@ import json,re
 from pathlib import Path
 from urllib.parse import urlsplit,unquote
 from html.parser import HTMLParser
+from html import unescape
 root=Path('out');data=json.load(open('data/headphones.json'))
 assert len(data)>=50 and len({h['slug'] for h in data})==len(data)
 # Slugs are used as filesystem paths and public route segments.
@@ -11,10 +12,11 @@ for h in data:
  assert h['sourceUrl'].startswith('https://')
  assert root.joinpath('headphones',h['slug'],'index.html').exists()
 class Page(HTMLParser):
- def __init__(self):super().__init__();self.links=[];self.h1=0;self.canonical=[];self.description=[];self.ids=[]
+ def __init__(self):super().__init__();self.links=[];self.h1=0;self.canonical=[];self.description=[];self.ids=[];self.images=[]
  def handle_starttag(self,t,a):
   d=dict(a)
   if t=='a' and d.get('href'):self.links.append(d['href'])
+  if t=='img':self.images.append(d)
   if t=='h1':self.h1+=1
   if d.get('id'):self.ids.append(d['id'])
   if t=='link' and d.get('rel')=='canonical':self.canonical.append(d.get('href'))
@@ -71,7 +73,9 @@ for h in data:
  html=(root/'headphones'/h['slug']/'index.html').read_text()
  if image.get('rightsStatus')=='cleared':
   assert all(image.get(k) for k in ('url','sourceUrl','license','licenseUrl','attribution','checkedAt')),h['slug']
-  assert image['url'] in html and image['licenseUrl'] in html,h['slug']
+  page=Page();page.feed(html)
+  assert any(img.get('src')==image['url'] and img.get('alt','').strip() for img in page.images),(h['slug'],'cleared image missing from rendered img src')
+  assert image['licenseUrl'] in html,h['slug']
   assert image['sourceUrl'].startswith('https://') and image['licenseUrl'].startswith('https://'),(h['slug'],'insecure image evidence')
   assert image['url'].startswith('https://') or (image['url'].startswith('/') and not image['url'].startswith('//')),(h['slug'],'insecure image URL')
   if image['url'].startswith('/'):
