@@ -82,6 +82,9 @@ for h in data:
   assert image['sourceUrl'] in visible.links,(h['slug'],'missing clickable image provenance')
   assert image['sourceUrl'].startswith('https://') and image['licenseUrl'].startswith('https://'),(h['slug'],'insecure image evidence')
   assert image['url'].startswith('https://') or (image['url'].startswith('/') and not image['url'].startswith('//')),(h['slug'],'insecure image URL')
+  if image['url'].startswith('https://'):
+   remote_image=urlsplit(image['url'])
+   assert remote_image.hostname and not remote_image.username and not remote_image.password,(h['slug'],'invalid remote image host or credentials')
   if image['url'].startswith('/'):
    local_url=urlsplit(image['url'])
    assert not local_url.query and not local_url.fragment,(h['slug'],'local image URL must be a plain path')
